@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 import firebase_admin
 from firebase_admin import credentials, firestore
 from google.cloud.firestore_v1 import Client
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 from backend.models import (
     AgentResult,
@@ -138,7 +139,7 @@ def get_events_for_request(request_id: str) -> List[Dict[str, Any]]:
     db = _get_db()
     docs = (
         db.collection(COL_EVENTS)
-        .where("request_id", "==", request_id)
+        .where(filter=FieldFilter("request_id", "==", request_id))
         .stream()
     )
     events = [d.to_dict() for d in docs]
@@ -176,7 +177,7 @@ def get_conflicts_for_request(request_id: str) -> List[Dict[str, Any]]:
     db = _get_db()
     docs = (
         db.collection(COL_CONFLICTS)
-        .where("request_id", "==", request_id)
+        .where(filter=FieldFilter("request_id", "==", request_id))
         .stream()
     )
     return [d.to_dict() for d in docs]
@@ -206,7 +207,7 @@ def get_audit_trail(request_id: str) -> List[Dict[str, Any]]:
     db = _get_db()
     docs = (
         db.collection(COL_AUDIT)
-        .where("request_id", "==", request_id)
+        .where(filter=FieldFilter("request_id", "==", request_id))
         .stream()
     )
     audit = [d.to_dict() for d in docs]
@@ -217,7 +218,7 @@ def get_audit_by_event_id(event_id: str) -> List[Dict[str, Any]]:
     db = _get_db()
     docs = (
         db.collection(COL_AUDIT)
-        .where("event_id", "==", event_id)
+        .where(filter=FieldFilter("event_id", "==", event_id))
         .stream()
     )
     audit = [d.to_dict() for d in docs]
