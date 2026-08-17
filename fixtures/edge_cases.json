@@ -1,0 +1,185 @@
+{
+  "description": "AgentTrace fixture datasets — 5 edge cases for automated testing",
+  "edge_cases": [
+    {
+      "id": "EC-001",
+      "name": "Duplicate Event ID",
+      "description": "The same event_id is submitted twice. The second submission must be silently skipped without altering state.",
+      "request_id": "req-test-001",
+      "events": [
+        {
+          "event_id": "evt-dup-001",
+          "request_id": "req-test-001",
+          "agent_type": "discovery",
+          "source": "arxiv.org",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.9,
+          "content": "Quantum computing research shows 100-qubit entanglement achieved.",
+          "status": "success"
+        },
+        {
+          "event_id": "evt-dup-001",
+          "request_id": "req-test-001",
+          "agent_type": "discovery",
+          "source": "arxiv.org",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.9,
+          "content": "DUPLICATE — this should be skipped.",
+          "status": "success"
+        }
+      ],
+      "expected": {
+        "stored_events": 1,
+        "duplicate_skipped": true
+      }
+    },
+    {
+      "id": "EC-002",
+      "name": "Out-of-Order Event Replay",
+      "description": "Events arrive with timestamps out of chronological order. Replay must sort by timestamp before reconstructing state.",
+      "request_id": "req-test-002",
+      "events": [
+        {
+          "event_id": "evt-ooo-003",
+          "request_id": "req-test-002",
+          "agent_type": "validation",
+          "source": "bbc.com",
+          "timestamp": "2024-01-15T10:30:00",
+          "confidence": 0.85,
+          "content": "Validation: Claims verified against multiple sources.",
+          "status": "success"
+        },
+        {
+          "event_id": "evt-ooo-001",
+          "request_id": "req-test-002",
+          "agent_type": "discovery",
+          "source": "nature.com",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.95,
+          "content": "Discovery: New CRISPR variant identified.",
+          "status": "success"
+        },
+        {
+          "event_id": "evt-ooo-002",
+          "request_id": "req-test-002",
+          "agent_type": "extraction",
+          "source": "pubmed.ncbi.nlm.nih.gov",
+          "timestamp": "2024-01-15T10:15:00",
+          "confidence": 0.8,
+          "content": "Extraction: Study published in Nature, 2024, DOI: 10.1234/abc.",
+          "status": "success"
+        }
+      ],
+      "expected": {
+        "replay_order": ["evt-ooo-001", "evt-ooo-002", "evt-ooo-003"],
+        "first_event_agent": "discovery"
+      }
+    },
+    {
+      "id": "EC-003",
+      "name": "Conflicting Agent Results — Same Confidence",
+      "description": "Two discovery agents return conflicting results with identical confidence scores. Tiebreaker must use source reliability.",
+      "request_id": "req-test-003",
+      "events": [
+        {
+          "event_id": "evt-conf-001",
+          "request_id": "req-test-003",
+          "agent_type": "discovery",
+          "source": "some-random-blog.com",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.75,
+          "content": "Claim A: The drug was proven ineffective in 2023.",
+          "status": "success"
+        },
+        {
+          "event_id": "evt-conf-002",
+          "request_id": "req-test-003",
+          "agent_type": "discovery",
+          "source": "pubmed.ncbi.nlm.nih.gov",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.75,
+          "content": "Claim B: The drug showed 78% efficacy in Phase 3 trials.",
+          "status": "success"
+        }
+      ],
+      "expected": {
+        "winner_event_id": "evt-conf-002",
+        "reason_contains": "trusted"
+      }
+    },
+    {
+      "id": "EC-004",
+      "name": "Late-Arriving High-Confidence Evidence",
+      "description": "A high-confidence event arrives after the lower-confidence winner was already selected. The conflict resolver must update to the new winner.",
+      "request_id": "req-test-004",
+      "events": [
+        {
+          "event_id": "evt-late-001",
+          "request_id": "req-test-004",
+          "agent_type": "synthesis",
+          "source": "techcrunch.com",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.6,
+          "content": "Initial synthesis: AI model achieves 90% benchmark accuracy.",
+          "status": "success"
+        },
+        {
+          "event_id": "evt-late-002",
+          "request_id": "req-test-004",
+          "agent_type": "discovery",
+          "source": "arxiv.org",
+          "timestamp": "2024-01-15T11:00:00",
+          "confidence": 0.98,
+          "content": "LATE: Peer-reviewed paper confirms 93.2% accuracy — highest recorded.",
+          "status": "success"
+        }
+      ],
+      "expected": {
+        "winner_event_id": "evt-late-002",
+        "reason_contains": "confidence"
+      }
+    },
+    {
+      "id": "EC-005",
+      "name": "Multi-Way Tie — All Tiebreaker Criteria Required",
+      "description": "Three agents return results with identical confidence and source reliability. Resolution must fall back through all tiebreaker criteria: temporal order, then agent priority.",
+      "request_id": "req-test-005",
+      "events": [
+        {
+          "event_id": "evt-tie-001",
+          "request_id": "req-test-005",
+          "agent_type": "synthesis",
+          "source": "wikipedia.org",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.8,
+          "content": "Synthesis result A.",
+          "status": "success"
+        },
+        {
+          "event_id": "evt-tie-002",
+          "request_id": "req-test-005",
+          "agent_type": "extraction",
+          "source": "wikipedia.org",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.8,
+          "content": "Extraction result B.",
+          "status": "success"
+        },
+        {
+          "event_id": "evt-tie-003",
+          "request_id": "req-test-005",
+          "agent_type": "discovery",
+          "source": "wikipedia.org",
+          "timestamp": "2024-01-15T10:00:00",
+          "confidence": 0.8,
+          "content": "Discovery result C — should win by agent priority.",
+          "status": "success"
+        }
+      ],
+      "expected": {
+        "winner_event_id": "evt-tie-003",
+        "reason_contains": "priority"
+      }
+    }
+  ]
+}
