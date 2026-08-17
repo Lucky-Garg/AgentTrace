@@ -148,10 +148,10 @@ def load_audit(db, request_id: str) -> List[Dict[str, Any]]:
     docs = (
         db.collection("audit_log")
         .where("request_id", "==", request_id)
-        .order_by("timestamp")
         .stream()
     )
-    return [d.to_dict() for d in docs]
+    audit = [d.to_dict() for d in docs]
+    return sorted(audit, key=lambda e: str(e.get("timestamp", "")))
 
 
 def load_all_requests(db) -> List[Dict[str, Any]]:

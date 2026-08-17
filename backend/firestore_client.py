@@ -139,10 +139,10 @@ def get_events_for_request(request_id: str) -> List[Dict[str, Any]]:
     docs = (
         db.collection(COL_EVENTS)
         .where("request_id", "==", request_id)
-        .order_by("timestamp")
         .stream()
     )
-    return [d.to_dict() for d in docs]
+    events = [d.to_dict() for d in docs]
+    return sorted(events, key=lambda e: str(e.get("timestamp", "")))
 
 
 def get_event_by_id(event_id: str) -> Optional[Dict[str, Any]]:
@@ -207,10 +207,10 @@ def get_audit_trail(request_id: str) -> List[Dict[str, Any]]:
     docs = (
         db.collection(COL_AUDIT)
         .where("request_id", "==", request_id)
-        .order_by("timestamp")
         .stream()
     )
-    return [d.to_dict() for d in docs]
+    audit = [d.to_dict() for d in docs]
+    return sorted(audit, key=lambda e: str(e.get("timestamp", "")))
 
 
 def get_audit_by_event_id(event_id: str) -> List[Dict[str, Any]]:
@@ -218,7 +218,7 @@ def get_audit_by_event_id(event_id: str) -> List[Dict[str, Any]]:
     docs = (
         db.collection(COL_AUDIT)
         .where("event_id", "==", event_id)
-        .order_by("timestamp")
         .stream()
     )
-    return [d.to_dict() for d in docs]
+    audit = [d.to_dict() for d in docs]
+    return sorted(audit, key=lambda e: str(e.get("timestamp", "")))
