@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.env
+*.venv
+venv/
+env/
+.env
+
+# Firebase credentials — NEVER commit these
+serviceAccountKey.json
+firebase_credentials.json
+*.json.secret
+
+# C++ build artifacts
+cpp/build/
+cpp/*.o
+cpp/*.so
+cpp/*.dll
+cpp/*.dylib
+
+# Reports output
+reports/*.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Pytest
+.pytest_cache/
+htmlcov/
+.coverage

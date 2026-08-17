@@ -1,0 +1,46 @@
+# Agent Configuration
+# Dynamic YAML config defining agent types, their weights, and priorities.
+# The conflict resolver reads this file at startup to score agent results.
+
+agents:
+  discovery:
+    priority: 4          # highest — raw discovery results carry most weight
+    weight: 1.0
+    description: "Discovers initial sources and raw information"
+
+  extraction:
+    priority: 2
+    weight: 0.75
+    description: "Extracts structured content from discovered sources"
+
+  synthesis:
+    priority: 1
+    weight: 0.5
+    description: "Synthesizes content across multiple sources"
+
+  validation:
+    priority: 3
+    weight: 0.85
+    description: "Validates and cross-checks synthesized information"
+
+conflict_resolution:
+  # Trusted sources get a +1.0 reliability bonus on their confidence score
+  trusted_sources:
+    - "wikipedia.org"
+    - "arxiv.org"
+    - "nature.com"
+    - "pubmed.ncbi.nlm.nih.gov"
+    - "scholar.google.com"
+    - "reuters.com"
+    - "bbc.com"
+    - "techcrunch.com"
+
+  # Tiebreaker order when scores are equal (lower index = higher priority)
+  tiebreaker_order:
+    - source_reliability
+    - confidence_score
+    - temporal_order      # most recent wins
+    - agent_priority
+
+  # Minimum confidence threshold — results below this are discarded
+  min_confidence: 0.2
