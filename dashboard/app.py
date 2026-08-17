@@ -212,7 +212,7 @@ def sidebar(db):
 
     if submit and topic:
         import httpx
-        api_url = os.getenv("API_URL", "http://localhost:8000")
+        api_url = os.getenv("API_URL", "http://localhost:8001")
         payload = {"topic": topic, "sources": [s.strip() for s in sources.split(",") if s.strip()]}
         try:
             resp = httpx.post(f"{api_url}/research", json=payload, timeout=10)
@@ -370,7 +370,7 @@ def render_report(state: Dict, request_id: str):
         return
 
     import httpx
-    api_url = os.getenv("API_URL", "http://localhost:8000")
+    api_url = os.getenv("API_URL", "http://localhost:8001")
     try:
         resp = httpx.get(f"{api_url}/reports/{request_id}", timeout=10)
         if resp.status_code == 200:
