@@ -8,7 +8,6 @@
 [![LangChain](https://img.shields.io/badge/LangChain-LCEL-0055FF.svg)](https://www.langchain.com/)
 [![C++ Engine](https://img.shields.io/badge/C%2B%2B-17%20Shared%20Lib-00599C.svg)](https://isocpp.org/)
 [![Database](https://img.shields.io/badge/Firestore-Stateful%20Log-FFCA28.svg)](https://firebase.google.com/docs/firestore)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ---
 
@@ -352,11 +351,7 @@ Located in `fixtures/edge_cases.json`:
 | **EC-004** | Late-Arriving Evidence | Verifies late high-confidence evidence updates the winning decision correctly |
 | **EC-005** | Multi-Way Full Tie | Verifies 4-stage fallback ladder down to agent priority rank |
 
----
 
-## 📄 License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
 ---
 
